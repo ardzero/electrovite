@@ -1,0 +1,60 @@
+{
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "projectColors.mainColor": "#f76a36",
+  "window.title": "calidraw-vite",
+  "workbench.colorCustomizations": {
+    "statusBarItem.warningBackground": "#f76a36",
+    "statusBarItem.warningForeground": "#000000",
+    "statusBarItem.warningHoverBackground": "#f76a36",
+    "statusBarItem.warningHoverForeground": "#00000090",
+    "statusBarItem.remoteBackground": "#ff7743",
+    "statusBarItem.remoteForeground": "#000000",
+    "statusBarItem.remoteHoverBackground": "#ff8450",
+    "statusBarItem.remoteHoverForeground": "#00000090",
+    "statusBar.background": "#f76a36",
+    "statusBar.foreground": "#000000",
+    "statusBar.border": "#f76a36",
+    "statusBar.debuggingBackground": "#f76a36",
+    "statusBar.debuggingForeground": "#000000",
+    "statusBar.debuggingBorder": "#f76a36",
+    "statusBar.noFolderBackground": "#f76a36",
+    "statusBar.noFolderForeground": "#000000",
+    "statusBar.noFolderBorder": "#f76a36",
+    "statusBar.prominentBackground": "#f76a36",
+    "statusBar.prominentForeground": "#000000",
+    "statusBar.prominentHoverBackground": "#f76a36",
+    "statusBar.prominentHoverForeground": "#00000090",
+    "focusBorder": "#f76a3699",
+    "progressBar.background": "#f76a36",
+    "textLink.foreground": "#ffaa76",
+    "textLink.activeForeground": "#ffb783",
+    "selection.background": "#ea5d29",
+    "list.highlightForeground": "#f76a36",
+    "list.focusAndSelectionOutline": "#f76a3699",
+    "button.background": "#f76a36",
+    "button.foreground": "#000000",
+    "button.hoverBackground": "#ff7743",
+    "tab.activeBorderTop": "#ff7743",
+    "pickerGroup.foreground": "#ff7743",
+    "list.activeSelectionBackground": "#f76a364d",
+    "panelTitle.activeBorder": "#ff7743",
+    "activityBar.activeBorder": "#f76a36",
+    "activityBarBadge.foreground": "#000000",
+    "activityBarBadge.background": "#f76a36"
+  },
+  "projectColors.name": "calidraw-vite",
+  "projectColors.isActivityBarColored": false,
+  "projectColors.isTitleBarColored": false,
+  "projectColors.isStatusBarColored": true,
+  "projectColors.isProjectNameColored": true,
+  "projectColors.isActiveItemsColored": true,
+  "projectColors.setWindowTitle": true
+}
