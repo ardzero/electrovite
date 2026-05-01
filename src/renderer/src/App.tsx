@@ -10,7 +10,7 @@ function App(): React.JSX.Element {
     <div className="bg-background text-foreground relative isolate flex min-h-screen flex-col px-6 py-10 font-sans antialiased">
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,oklch(0.488_0.243_264.376_/_0.12),transparent)]"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,oklch(0.488_0.243_264.376/0.12),transparent)]"
       />
       <main className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center gap-10">
         <div className="flex flex-col items-center gap-4 text-center">
