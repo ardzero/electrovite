@@ -1,0 +1,12 @@
+{
+	"plugins": ["prettier-plugin-tailwindcss"],
+	"tailwindFunctions": ["clsx", "cva", "cn"],
+	"tailwindStylesheet": "./src/renderer/src/assets/main.css",
+	"tailwindAttributes": ["class"],
+	"useTabs": true,
+	"tabWidth": 2,
+	"semi": false,
+	"printWidth": 100,
+	"singleQuote": true,
+	"trailingComma": "none"
+}
