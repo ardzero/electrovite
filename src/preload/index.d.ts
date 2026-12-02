@@ -1,8 +1,9 @@
-import { ElectronAPI } from '@electron-toolkit/preload'
-
+export interface ElectroviteAPI {
+	copyDevelopmentCommand: () => Promise<void>
+	readonly versions: Readonly<{ electron: string; chrome: string; node: string }>
+}
 declare global {
-  interface Window {
-    electron: ElectronAPI
-    api: unknown
-  }
+	interface Window {
+		readonly electrovite: ElectroviteAPI
+	}
 }
