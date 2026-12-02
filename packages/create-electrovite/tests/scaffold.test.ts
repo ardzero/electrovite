@@ -273,7 +273,10 @@ describe('built Node CLI', () => {
 		const cwd = await workspace()
 		const result = await execa(process.execPath, [cli, 'failed-clone', '--yes', '--no-git'], {
 			cwd,
-			env: { PATH: '', CI: '1' },
+			env: {
+				...cloneEnv,
+				GIT_CONFIG_KEY_0: `url.${pathToFileURL(join(cwd, 'missing-repo')).href}.insteadOf`
+			},
 			reject: false,
 			timeout: 10000
 		})
