@@ -18,7 +18,8 @@ export const cloneAndScaffold = async (directory: string, cwd: string): Promise<
 			})
 		} catch (error) {
 			throw new Error(
-				`Could not clone ${templateRepository}. Check Git installation and network access, then retry. ${error instanceof Error ? error.message : String(error)}`
+				`Could not clone ${templateRepository}. Check Git installation and network access, then retry. ${error instanceof Error ? error.message : String(error)}`,
+				{ cause: error }
 			)
 		}
 		return await scaffold(source, directory, cwd)

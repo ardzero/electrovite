@@ -1,31 +1,29 @@
 import { defineConfig } from 'eslint/config'
 import tseslint from '@electron-toolkit/eslint-config-ts'
 import eslintConfigPrettier from '@electron-toolkit/eslint-config-prettier'
-import eslintPluginReact from 'eslint-plugin-react'
+import eslintReact from '@eslint-react/eslint-plugin'
 import eslintPluginReactHooks from 'eslint-plugin-react-hooks'
 import eslintPluginReactRefresh from 'eslint-plugin-react-refresh'
+
+// Keep the official react-hooks rules; turn off @eslint-react's copies of them to avoid double reports.
+const duplicateHooksRulesOff = Object.fromEntries(
+	Object.keys(eslintReact.configs['disable-conflict-eslint-plugin-react-hooks'].rules).map(
+		(rule) => [rule.replace('react-hooks/', '@eslint-react/'), 'off']
+	)
+)
 
 export default defineConfig(
 	{ ignores: ['**/node_modules', '**/dist', '**/out', '.agents/**', '.codex/**'] },
 	tseslint.configs.recommended,
-	eslintPluginReact.configs.flat.recommended,
-	eslintPluginReact.configs.flat['jsx-runtime'],
-	{
-		settings: {
-			react: {
-				version: 'detect'
-			}
-		}
-	},
 	{
 		files: ['**/*.{ts,tsx}'],
+		extends: [eslintReact.configs['recommended-typescript'], eslintPluginReactRefresh.configs.vite],
 		plugins: {
-			'react-hooks': eslintPluginReactHooks,
-			'react-refresh': eslintPluginReactRefresh
+			'react-hooks': eslintPluginReactHooks
 		},
 		rules: {
 			...eslintPluginReactHooks.configs.recommended.rules,
-			...eslintPluginReactRefresh.configs.vite.rules,
+			...duplicateHooksRulesOff,
 			'@typescript-eslint/no-explicit-any': 'off',
 			'@typescript-eslint/explicit-function-return-type': 'off'
 		}
