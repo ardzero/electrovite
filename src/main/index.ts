@@ -1,74 +1,87 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
-import { join } from 'path'
+import { app, shell, BrowserWindow, session, ipcMain, clipboard } from 'electron'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import appInfo from '../shared/app-info.json'
+import { isAllowedExternalUrl, isLocalDevelopmentUrl, isTrustedRendererUrl } from './security'
 import icon from '../../resources/icon.png?asset'
 
-function createWindow(): void {
-  // Create the browser window.
-  const mainWindow = new BrowserWindow({
-    width: 900,
-    height: 670,
-    show: false,
-    autoHideMenuBar: true,
-    ...(process.platform === 'linux' ? { icon } : {}),
-    webPreferences: {
-      preload: join(__dirname, '../preload/index.js'),
-      sandbox: false
-    }
-  })
+app.setName(appInfo.name)
+const rendererFile = join(__dirname, '../renderer/index.html')
+const developmentUrl = is.dev ? process.env.ELECTRON_RENDERER_URL : undefined
+const rendererUrl = developmentUrl ?? pathToFileURL(rendererFile).href
 
-  mainWindow.on('ready-to-show', () => {
-    mainWindow.show()
-  })
-
-  mainWindow.webContents.setWindowOpenHandler((details) => {
-    shell.openExternal(details.url)
-    return { action: 'deny' }
-  })
-
-  // HMR for renderer base on electron-vite cli.
-  // Load the remote URL for development or the local html file for production.
-  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-    mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
-  } else {
-    mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
-  }
+const createWindow = (): void => {
+	const mainWindow = new BrowserWindow({
+		title: appInfo.name,
+		width: 1100,
+		height: 800,
+		minWidth: 360,
+		minHeight: 560,
+		backgroundColor: '#09090b',
+		show: false,
+		autoHideMenuBar: true,
+		...(process.platform === 'linux' ? { icon } : {}),
+		webPreferences: {
+			preload: join(__dirname, '../preload/index.js'),
+			sandbox: true,
+			contextIsolation: true,
+			nodeIntegration: false,
+			webviewTag: false,
+			webSecurity: true
+		}
+	})
+	mainWindow.on('ready-to-show', () => mainWindow.show())
+	mainWindow.webContents.on('will-navigate', (event) => event.preventDefault())
+	mainWindow.webContents.on('will-redirect', (event) => event.preventDefault())
+	mainWindow.webContents.on('will-attach-webview', (event) => event.preventDefault())
+	mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+		if (isAllowedExternalUrl(url)) {
+			void shell
+				.openExternal(url)
+				.catch((error: unknown) => console.error('Cannot open link:', error))
+		}
+		return { action: 'deny' }
+	})
+	if (is.dev && developmentUrl) {
+		if (!isLocalDevelopmentUrl(developmentUrl))
+			throw new Error('Development renderer must use a loopback HTTP URL.')
+		void mainWindow.loadURL(developmentUrl)
+		return
+	}
+	void mainWindow.loadFile(rendererFile)
 }
 
-// This method will be called when Electron has finished
-// initialization and is ready to create browser windows.
-// Some APIs can only be used after this event occurs.
-app.whenReady().then(() => {
-  // Set app user model id for windows
-  electronApp.setAppUserModelId('com.electron')
+void app
+	.whenReady()
+	.then(() => {
+		electronApp.setAppUserModelId(appInfo.appId)
+		session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) =>
+			callback(false)
+		)
+		session.defaultSession.setPermissionCheckHandler(() => false)
+		session.defaultSession.on('will-download', (event) => event.preventDefault())
+		app.on('browser-window-created', (_, window) => optimizer.watchWindowShortcuts(window))
+		ipcMain.handle('copy-development-command', (event) => {
+			if (
+				!BrowserWindow.fromWebContents(event.sender) ||
+				event.senderFrame !== event.sender.mainFrame ||
+				!isTrustedRendererUrl(event.senderFrame.url, rendererUrl)
+			) {
+				throw new Error('Untrusted IPC sender')
+			}
+			clipboard.writeText('bun run dev')
+		})
+		createWindow()
+		app.on('activate', () => {
+			if (BrowserWindow.getAllWindows().length === 0) createWindow()
+		})
+	})
+	.catch((error: unknown) => {
+		console.error(error)
+		app.quit()
+	})
 
-  // Default open or close DevTools by F12 in development
-  // and ignore CommandOrControl + R in production.
-  // see https://github.com/alex8088/electron-toolkit/tree/master/packages/utils
-  app.on('browser-window-created', (_, window) => {
-    optimizer.watchWindowShortcuts(window)
-  })
-
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
-
-  createWindow()
-
-  app.on('activate', function () {
-    // On macOS it's common to re-create a window in the app when the
-    // dock icon is clicked and there are no other windows open.
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
-  })
-})
-
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
-    app.quit()
-  }
+	if (process.platform !== 'darwin') app.quit()
 })
-
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and require them here.
