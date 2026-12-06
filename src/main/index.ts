@@ -70,7 +70,7 @@ void app
 			) {
 				throw new Error('Untrusted IPC sender')
 			}
-			clipboard.writeText('bun run dev')
+			return clipboard.writeText('bun run dev')
 		})
 		createWindow()
 		app.on('activate', () => {
